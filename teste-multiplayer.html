@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teste VIOXAR ROYALE</title>
+</head>
+<body>
+  <h1>VIOXAR ROYALE</h1>
+  <p id="status">Desconectado</p>
+  <button id="connect">ENTRAR NA PARTIDA</button>
+  <pre id="players"></pre>
+
+  <script type="module">
+    import { Client } from
+      "https://esm.sh/@colyseus/sdk";
+
+    const client = new Client(
+      "https://vioxar-server.onrender.com"
+    );
+
+    let room;
+
+    document.getElementById("connect").onclick =
+      async () => {
+        const status = document.getElementById("status");
+
+        try {
+          status.textContent = "Conectando...";
+
+          room = await client.joinOrCreate(
+            "vioxar_battle"
+          );
+
+          status.textContent =
+            "CONECTADO! ID: " + room.sessionId;
+
+          room.onStateChange((state) => {
+            document.getElementById("players")
+              .textContent =
+              JSON.stringify(state.players, null, 2);
+          });
+
+        } catch (error) {
+          status.textContent =
+            "ERRO: " + error.message;
+          console.error(error);
+        }
+      };
+  </script>
+</body>
+</html>
